@@ -102,37 +102,36 @@ final class ImagePipeline: ObservableObject {
         }
     }
 
-    /// 一键解密：自动尝试所有方法与候选密钥，取最平滑的结果；把识别到的方法与密钥回调给界面。
-    func oneClickDecrypt(currentKey: String, completion: @escaping (ScrambleMethod, String) -> Void) {
-        guard let index = selectedIndex else { return }
-        let baseImage = documents[index].current
-        let docID = documents[index].id
-        documents[index].generation += 1
-        let generation = documents[index].generation
-        documents[index].isProcessing = true
+    /// 一键解密：用当前选定的方法与密钥，对所有已导入图片的“当前图”各做一次解混淆。
+    func decryptAll(method: ScrambleMethod, key: String) {
+        guard !documents.isEmpty else { return }
+        var jobs: [(id: UUID, base: UIImage, generation: Int)] = []
+        for i in documents.indices {
+            documents[i].generation += 1
+            documents[i].isProcessing = true
+            jobs.append((documents[i].id, documents[i].current, documents[i].generation))
+        }
 
         queue.async { [weak self] in
-            var rendered: UIImage?
-            var pickedMethod: ScrambleMethod?
-            var pickedKey: String?
-            if let basePixels = PixelImage.from(image: baseImage),
-               let result = ImageProcessor.oneClickDecrypt(basePixels, currentKey: currentKey) {
-                rendered = result.image.toUIImage()
-                pickedMethod = result.method
-                pickedKey = result.key
-            }
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self,
-                      let idx = self.documents.firstIndex(where: { $0.id == docID }),
-                      self.documents[idx].generation == generation else { return }
-                if let rendered = rendered, let pickedMethod = pickedMethod, let pickedKey = pickedKey {
-                    self.documents[idx].current = rendered
-                    self.errorMessage = nil
-                    completion(pickedMethod, pickedKey)
-                } else {
-                    self.errorMessage = L("error.processing")
+            for job in jobs {
+                var rendered: UIImage?
+                if let basePixels = PixelImage.from(image: job.base),
+                   let result = ImageProcessor.scramble(basePixels, method: method, key: key, encrypt: false) {
+                    rendered = result.toUIImage()
                 }
-                self.documents[idx].isProcessing = false
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self,
+                          let idx = self.documents.firstIndex(where: { $0.id == job.id }),
+                          self.documents[idx].generation == job.generation else { return }
+                    if let rendered = rendered {
+                        self.documents[idx].current = rendered
+                        self.documents[idx].isProcessing = false
+                        self.errorMessage = nil
+                    } else {
+                        self.documents[idx].isProcessing = false
+                        self.errorMessage = L("error.processing")
+                    }
+                }
             }
         }
     }

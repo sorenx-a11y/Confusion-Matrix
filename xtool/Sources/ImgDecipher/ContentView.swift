@@ -418,14 +418,16 @@ struct ContentView: View {
         pipeline.apply(method: method, key: keyText, encrypt: encrypt)
     }
 
-    /// 一键解密：自动尝试 6 种方法 × 候选密钥，选最平滑的结果，并把识别出的方法/密钥回填到面板。
+    /// 一键解密：用当前选定的方法与密钥，对所有已导入图片各做一次解混淆。
     private func runOneClick() {
-        guard pipeline.currentImage != nil, !pipeline.isProcessing else { return }
-        pipeline.oneClickDecrypt(currentKey: keyText) { pickedMethod, pickedKey in
-            methodRaw = pickedMethod.rawValue
-            keyText = pickedKey
-            showToast(LF("toast.oneClick", pickedMethod.title, pickedKey))
+        guard !pipeline.documents.isEmpty, !pipeline.isProcessing else { return }
+        if let message = method.validateKey(keyText) {
+            showToast(message)
+            return
         }
+        let count = pipeline.documents.count
+        pipeline.decryptAll(method: method, key: keyText)
+        showToast(LF("toast.oneClick", count))
     }
 
     private var alertBinding: Binding<Bool> {
