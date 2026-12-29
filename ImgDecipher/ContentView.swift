@@ -528,16 +528,24 @@ struct ContentView: View {
         }
     }
 
-    /// 一键保存到软件图库：把当前图片存进 App 自己的图库（内容重复的不会再次保存）。
+    /// 一键保存到图库：把所有已导入图片（解密/处理后的当前结果）一次性存进 App 自己的图库；重复的自动跳过。
     private func saveToGallery() {
-        guard let image = pipeline.currentImage else { return }
-        switch GalleryStore.shared.save(image) {
-        case .saved:
-            showToast(L("toast.savedGallery"))
-        case .duplicate:
-            showToast(L("toast.galleryDuplicate"))
-        case .failed:
+        let images = pipeline.documents.map { $0.current }
+        guard !images.isEmpty else { return }
+        var saved = 0
+        var duplicates = 0
+        var failed = 0
+        for image in images {
+            switch GalleryStore.shared.save(image) {
+            case .saved: saved += 1
+            case .duplicate: duplicates += 1
+            case .failed: failed += 1
+            }
+        }
+        if failed > 0 && saved == 0 && duplicates == 0 {
             showToast(LF("toast.saveFailed", "Gallery"))
+        } else {
+            showToast(LF("toast.galleryBatch", saved, duplicates))
         }
     }
 

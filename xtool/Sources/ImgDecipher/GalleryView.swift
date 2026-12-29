@@ -7,10 +7,8 @@ struct GalleryView: View {
     @StateObject private var gallery = GalleryStore.shared
     @State private var selected: GalleryPhoto?
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-    ]
+    /// 一排 5 张。
+    private let columns: [GridItem] = Array(repeating: GridItem(.flexible(), spacing: 6), count: 5)
 
     var body: some View {
         NavigationStack {
@@ -30,7 +28,7 @@ struct GalleryView: View {
                     }
                 } else {
                     ScrollView {
-                        LazyVGrid(columns: columns, spacing: 10) {
+                        LazyVGrid(columns: columns, spacing: 6) {
                             ForEach(gallery.photos) { photo in
                                 Button {
                                     selected = photo
@@ -42,17 +40,17 @@ struct GalleryView: View {
                                                 .resizable()
                                                 .scaledToFill()
                                         )
-                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
                                                 .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                                         )
-                                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, 12)
                         .padding(.top, 6)
                         .padding(.bottom, 30)
                     }

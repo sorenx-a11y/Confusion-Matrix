@@ -16,7 +16,7 @@
 - **一键解密**：用当前选定好的方法与密钥，一次对已导入的所有图片各做一次解混淆（配置由你手动选择，与单张“解混淆”一致）。
 - **一键还原**：一次把所有已导入图片恢复为刚导入时的原图。
 - **旋转 180°**：把当前选中图片的方向反转 180°。
-- **一键保存到图库**：把当前图片存进 App 自己的“软件图库”；同样的图片（内容哈希相同）不会重复保存。
+- **一键保存到图库**：把**所有已导入图片**（解密/处理后的当前结果）一次性存进 App 自己的“软件图库”；同样的图片（内容哈希相同）会被自动跳过，不会重复保存。
 - 算法与原 Java 实现逐字节一致（见“验证”）。
 
 ## 界面与四个按钮
@@ -45,7 +45,7 @@
 
 - **一键还原**：把所有已导入图片一次恢复为刚导入时的原图（逐张恢复请用“还原”）。
 - **旋转 180°**：当前选中图片的“当前图”整体旋转 180°（像素倒序，宽高不变）。
-- **一键保存到图库**：把当前选中图片保存到 App 自己的图库。图库存放在 App 沙盒 `Application Support/SoftwareGallery/*.png`，在“软件图库”页以网格展示；点开后是大图查看器，**左右滑动可切换上一张/下一张**（顶部显示当前序号/总数），底部可保存到系统相册或删除。
+- **一键保存到图库**：把**所有已导入图片**的当前结果一次性保存到 App 自己的图库（重复的自动跳过，提示里会给出保存数和跳过数）。图库存放在 App 沙盒 `Application Support/SoftwareGallery/*.png`，在“软件图库”页以网格展示（**一排 5 张**）；点开后是大图查看器，**左右滑动可切换上一张/下一张**（顶部显示当前序号/总数），底部可保存到系统相册或删除。
 - **去重**：保存前用纯 Swift MD5 计算 PNG 内容哈希，与图库里已有图片比较——已存在时不再保存，并提示“这张照片已在软件图库中”。每次启动加载图库时也会按哈希去重，历史遗留的重复文件会被自动清理（每组只保留最新的一份）。
 
 ## 6 种混淆方法与密钥
@@ -109,7 +109,7 @@ wsl -d vphone-make -- bash /mnt/c/Users/tzx/Documents/deepseek-harness/default-w
 
 - `setup_xtool_wsl.sh` 幂等：安装 Swift 6.4.4、xtool 1.26.0、预编译 SDK，并套用四处兼容补丁（SDK 版本戳、`toolset-swb.json`、用工具链自带 clang 头替换 SDK 里的旧 clang 头、`swift --version` 版本垫片让 xtool 走原生 SwiftPM 路径）。
 - `build_with_xtool.sh` 把 `ImgDecipher/*.swift` 同步到 `xtool/Sources/ImgDecipher/` 后调用 `xtool dev build "$@"`。
-- 最新实测：`Build complete! (104.75s)`，产物 `build/ImgDecipher-unsigned.ipa`（约 3.1 MB，`Mach-O 64-bit arm64`，`CFBundleDisplayName=混淆解密`，`MinimumOSVersion=26.0`）。
+- 最新实测：`Build complete! (95.50s)`，产物 `build/ImgDecipher-unsigned.ipa`（约 3.1 MB，`Mach-O 64-bit arm64`，`CFBundleDisplayName=混淆解密`，`MinimumOSVersion=26.0`）。
 - 该 IPA **未签名**，普通未越狱 iPhone 不能直接安装；真机安装需要 Apple 账号签名（如 `xtool auth` + `xtool dev run`）或自行重签。界面未在真机/模拟器上实际运行验证过。
 
 ## 项目结构
