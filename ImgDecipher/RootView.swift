@@ -76,12 +76,13 @@ struct LanguagePickerView: View {
                             }
                             .padding(.horizontal, 18)
                             .padding(.vertical, 16)
-                            .glassEffect(
-                                .regular.interactive(),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            )
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .glassEffect(
+                            .regular.interactive(),
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        )
                     }
                 }
 

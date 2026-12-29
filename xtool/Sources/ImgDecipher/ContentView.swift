@@ -310,14 +310,14 @@ struct ContentView: View {
                     }
                 }
                 .frame(width: 64, height: 64)
-                .glassEffect(
-                    isSelected
-                        ? .regular.tint(Color.white.opacity(0.28)).interactive()
-                        : .regular.interactive(),
-                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                )
             }
             .buttonStyle(.plain)
+            .glassEffect(
+                isSelected
+                    ? .regular.tint(Color.white.opacity(0.28)).interactive()
+                    : .regular.interactive(),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
 
             Button {
                 withAnimation(.snappy(duration: 0.22)) {

@@ -73,10 +73,6 @@ struct ActionTileLabel: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .foregroundStyle(Color.white)
-        .glassEffect(
-            .regular.interactive(),
-            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-        )
     }
 }
 
@@ -86,12 +82,18 @@ struct ActionTile: View {
     var isDisabled: Bool = false
     let action: () -> Void
 
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+    }
+
     var body: some View {
         Button(action: action) {
             ActionTileLabel(title: title, systemImage: systemImage)
-                .opacity(isDisabled ? 0.4 : 1)
         }
         .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: shape)
+        .contentShape(shape)
+        .opacity(isDisabled ? 0.4 : 1)
         .disabled(isDisabled)
     }
 }

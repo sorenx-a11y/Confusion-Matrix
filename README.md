@@ -90,7 +90,7 @@ wsl -d vphone-make -- bash /mnt/c/Users/tzx/Documents/deepseek-harness/default-w
 
 - `setup_xtool_wsl.sh` 幂等：安装 Swift 6.4.4、xtool 1.26.0、预编译 SDK，并套用四处兼容补丁（SDK 版本戳、`toolset-swb.json`、用工具链自带 clang 头替换 SDK 里的旧 clang 头、`swift --version` 版本垫片让 xtool 走原生 SwiftPM 路径）。
 - `build_with_xtool.sh` 把 `ImgDecipher/*.swift` 同步到 `xtool/Sources/ImgDecipher/` 后调用 `xtool dev build "$@"`。
-- 最新实测：`Build complete! (94.11s)`，产物 `build/ImgDecipher-unsigned.ipa`（约 2.4 MB，`Mach-O 64-bit arm64`，`CFBundleDisplayName=混淆解密`，`MinimumOSVersion=26.0`）。
+- 最新实测：`Build complete! (102.08s)`，产物 `build/ImgDecipher-unsigned.ipa`（约 2.5 MB，`Mach-O 64-bit arm64`，`CFBundleDisplayName=混淆解密`，`MinimumOSVersion=26.0`）。
 - 该 IPA **未签名**，普通未越狱 iPhone 不能直接安装；真机安装需要 Apple 账号签名（如 `xtool auth` + `xtool dev run`）或自行重签。界面未在真机/模拟器上实际运行验证过。
 
 ## 项目结构
