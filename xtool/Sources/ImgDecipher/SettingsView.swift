@@ -23,17 +23,7 @@ struct SettingsView: View {
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.white.opacity(0.8))
                                 Spacer()
-                                Picker(L("settings.language"), selection: Binding(
-                                    get: { loc.language ?? .zhHans },
-                                    set: { loc.language = $0 }
-                                )) {
-                                    ForEach(AppLanguage.allCases) { language in
-                                        Text(language.nativeName).tag(language)
-                                    }
-                                }
-                                .pickerStyle(.menu)
-                                .labelsHidden()
-                                .tint(.white)
+                                LanguageMenu()
                             }
 
                             Divider()
@@ -44,22 +34,12 @@ struct SettingsView: View {
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(.white.opacity(0.8))
                                 Spacer()
-                                Picker(L("settings.defaultMethod"), selection: Binding(
-                                    get: { method },
-                                    set: { newValue in
-                                        methodRaw = newValue.rawValue
-                                        if newValue.validateKey(keyText) != nil {
-                                            keyText = newValue.defaultKey
-                                        }
-                                    }
-                                )) {
-                                    ForEach(ScrambleMethod.allCases) { item in
-                                        Text(item.title).tag(item)
+                                MethodMenu(selection: method) { newValue in
+                                    methodRaw = newValue.rawValue
+                                    if newValue.validateKey(keyText) != nil {
+                                        keyText = newValue.defaultKey
                                     }
                                 }
-                                .pickerStyle(.menu)
-                                .labelsHidden()
-                                .tint(.white)
                             }
 
                             HStack(spacing: 10) {

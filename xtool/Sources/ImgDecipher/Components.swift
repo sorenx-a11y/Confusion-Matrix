@@ -95,3 +95,65 @@ struct ActionTile: View {
         .disabled(isDisabled)
     }
 }
+
+// MARK: - 下拉选择（用 Menu 自己画，切换语言后文字能立即刷新）
+
+/// 混淆方法下拉菜单：显示当前方法，点开列出 6 种方法（文字按当前语言）。
+struct MethodMenu: View {
+    @EnvironmentObject private var loc: Localization
+    let selection: ScrambleMethod
+    let onSelect: (ScrambleMethod) -> Void
+
+    var body: some View {
+        Menu {
+            ForEach(ScrambleMethod.allCases) { item in
+                Button {
+                    onSelect(item)
+                } label: {
+                    if item == selection {
+                        Label(item.title, systemImage: "checkmark")
+                    } else {
+                        Text(item.title)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(selection.title)
+                    .foregroundStyle(.white)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+        }
+    }
+}
+
+/// 显示语言下拉菜单：当前语言名称 + 5 种语言列表。
+struct LanguageMenu: View {
+    @EnvironmentObject private var loc: Localization
+
+    var body: some View {
+        Menu {
+            ForEach(AppLanguage.allCases) { language in
+                Button {
+                    loc.language = language
+                } label: {
+                    if language == loc.current {
+                        Label(language.nativeName, systemImage: "checkmark")
+                    } else {
+                        Text(language.nativeName)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(loc.current.nativeName)
+                    .foregroundStyle(.white)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+        }
+    }
+}

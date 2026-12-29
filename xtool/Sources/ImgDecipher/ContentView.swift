@@ -186,19 +186,9 @@ struct ContentView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.8))
                 Spacer()
-                Picker(L("common.method"), selection: Binding(
-                    get: { method },
-                    set: { newValue in
-                        methodRaw = newValue.rawValue
-                    }
-                )) {
-                    ForEach(ScrambleMethod.allCases) { item in
-                        Text(item.title).tag(item)
-                    }
+                MethodMenu(selection: method) { newValue in
+                    methodRaw = newValue.rawValue
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .tint(.white)
             }
 
             HStack(spacing: 10) {
