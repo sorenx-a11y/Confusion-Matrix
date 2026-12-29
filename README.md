@@ -1,4 +1,6 @@
-# 混淆解密（ImgDecipher）
+# 混淆图解密（ImgDecipher）
+
+**关键词：混淆图解密、图片混淆、图片解混淆、图片解密、混淆解密、PicEncrypt、小番茄图片混淆、iOS、SwiftUI、Liquid Glass**
 
 项目地址：<https://github.com/sorenx-a11y/Confusion-Matrix> ｜ 版本：1.0.0
 
