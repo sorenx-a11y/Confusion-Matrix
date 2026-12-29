@@ -47,6 +47,27 @@ struct PixelImage {
 
 enum ScrambleMethod: String, CaseIterable {
     case tomato, block, rowPixel, perPixel, picEncryptRow, picEncryptRowColumn
+
+    var defaultKey: String {
+        switch self {
+        case .tomato: return "1"
+        case .picEncryptRow, .picEncryptRowColumn: return "0.5"
+        case .block, .rowPixel, .perPixel: return "key"
+        }
+    }
+
+    func validateKey(_ key: String) -> String? {
+        switch self {
+        case .tomato:
+            guard let v = Double(key), v > 0, v < 1.618 else { return "bad" }
+            return nil
+        case .picEncryptRow, .picEncryptRowColumn:
+            guard let v = Double(key), v > 0, v < 1 else { return "bad" }
+            return nil
+        case .block, .rowPixel, .perPixel:
+            return nil
+        }
+    }
 }
 """
 
@@ -159,6 +180,46 @@ for (w, h) in [(40, 30), (7, 5), (64, 64)] {
         } else {
             check(back.data == img.data, "\(method.rawValue) roundtrip \(w)x\(h) key=\(key)")
         }
+    }
+}
+
+
+// 一键解密：用平滑渐变图加密，再由 oneClickDecrypt 自动认回方法/密钥并还原
+func makeSmoothImage(_ w: Int, _ h: Int) -> PixelImage {
+    var data = [UInt8](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+        for x in 0..<w {
+            let o = (y * w + x) * 4
+            data[o] = UInt8((x * 5) & 0xff)
+            data[o + 1] = UInt8((y * 7) & 0xff)
+            data[o + 2] = UInt8(((x + y) * 3) & 0xff)
+            data[o + 3] = 255
+        }
+    }
+    return PixelImage(width: w, height: h, data: data)
+}
+
+let smooth = makeSmoothImage(48, 36)
+for (method, key) in cases {
+    guard let enc = ImageProcessor.scramble(smooth, method: method, key: key, encrypt: true) else {
+        check(false, "oneclick enc \(method.rawValue)")
+        continue
+    }
+    guard let r = ImageProcessor.oneClickDecrypt(enc, currentKey: key) else {
+        check(false, "oneclick nil \(method.rawValue)")
+        continue
+    }
+    if method == .block {
+        let dw = r.image.width
+        var cropped = [UInt8](repeating: 0, count: 48 * 36 * 4)
+        for y in 0..<36 {
+            let src = y * dw * 4
+            let dst = y * 48 * 4
+            cropped.replaceSubrange(dst..<(dst + 48 * 4), with: r.image.data[src..<(src + 48 * 4)])
+        }
+        check(r.method == .block && r.key == key && cropped == smooth.data, "oneclick block -> \(r.method.rawValue)/\(r.key)")
+    } else {
+        check(r.method == method && r.key == key && r.image.data == smooth.data, "oneclick \(method.rawValue) key=\(key) -> \(r.method.rawValue)/\(r.key)")
     }
 }
 

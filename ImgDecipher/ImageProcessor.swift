@@ -466,4 +466,70 @@ enum ImageProcessor {
         }
         return (positions, values[count - 1])
     }
+
+    // MARK: - 一键解密（自动尝试 6 种方法 × 候选密钥，取最平滑的结果）
+
+    struct OneClickResult {
+        let image: PixelImage
+        let method: ScrambleMethod
+        let key: String
+        let score: Double
+    }
+
+    /// 每种方法的候选密钥：当前输入（合法时）+ 该方法的默认密钥。
+    static func candidateKeys(for method: ScrambleMethod, currentKey: String) -> [String] {
+        var keys: [String] = []
+        if !currentKey.isEmpty, method.validateKey(currentKey) == nil {
+            keys.append(currentKey)
+        }
+        if method.validateKey(method.defaultKey) == nil, !keys.contains(method.defaultKey) {
+            keys.append(method.defaultKey)
+        }
+        return keys
+    }
+
+    /// 图片“粗糙度”：相邻像素 RGB 差的平均值（越小越平滑，越像正常图片）。
+    static func roughness(_ image: PixelImage) -> Double {
+        let w = image.width
+        let h = image.height
+        guard w > 1, h > 1 else { return 0 }
+        let data = image.data
+        let stepX = max(1, w / 64)
+        let stepY = max(1, h / 64)
+        var acc = 0.0
+        var count = 0.0
+        var y = 0
+        while y < h - 1 {
+            var x = 0
+            while x < w - 1 {
+                let i = (y * w + x) * 4
+                let r = (y * w + x + 1) * 4
+                let d = ((y + 1) * w + x) * 4
+                for c in 0..<3 {
+                    acc += Double(abs(Int(data[i + c]) - Int(data[r + c])))
+                    acc += Double(abs(Int(data[i + c]) - Int(data[d + c])))
+                }
+                count += 6
+                x += stepX
+            }
+            y += stepY
+        }
+        return count > 0 ? acc / count : 0
+    }
+
+    /// 一键解密：遍历 6 种方法 × 候选密钥分别“解混淆”，选相邻像素最平滑的结果并返回。
+    /// 总是返回最优候选（不做“未检测到”判定）。
+    static func oneClickDecrypt(_ image: PixelImage, currentKey: String) -> OneClickResult? {
+        var best: OneClickResult?
+        for method in ScrambleMethod.allCases {
+            for key in candidateKeys(for: method, currentKey: currentKey) {
+                guard let decoded = scramble(image, method: method, key: key, encrypt: false) else { continue }
+                let score = roughness(decoded)
+                if best == nil || score < best!.score {
+                    best = OneClickResult(image: decoded, method: method, key: key, score: score)
+                }
+            }
+        }
+        return best
+    }
 }

@@ -102,6 +102,41 @@ final class ImagePipeline: ObservableObject {
         }
     }
 
+    /// 一键解密：自动尝试所有方法与候选密钥，取最平滑的结果；把识别到的方法与密钥回调给界面。
+    func oneClickDecrypt(currentKey: String, completion: @escaping (ScrambleMethod, String) -> Void) {
+        guard let index = selectedIndex else { return }
+        let baseImage = documents[index].current
+        let docID = documents[index].id
+        documents[index].generation += 1
+        let generation = documents[index].generation
+        documents[index].isProcessing = true
+
+        queue.async { [weak self] in
+            var rendered: UIImage?
+            var pickedMethod: ScrambleMethod?
+            var pickedKey: String?
+            if let basePixels = PixelImage.from(image: baseImage),
+               let result = ImageProcessor.oneClickDecrypt(basePixels, currentKey: currentKey) {
+                rendered = result.image.toUIImage()
+                pickedMethod = result.method
+                pickedKey = result.key
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self,
+                      let idx = self.documents.firstIndex(where: { $0.id == docID }),
+                      self.documents[idx].generation == generation else { return }
+                if let rendered = rendered, let pickedMethod = pickedMethod, let pickedKey = pickedKey {
+                    self.documents[idx].current = rendered
+                    self.errorMessage = nil
+                    completion(pickedMethod, pickedKey)
+                } else {
+                    self.errorMessage = L("error.processing")
+                }
+                self.documents[idx].isProcessing = false
+            }
+        }
+    }
+
     /// 还原：把当前选中图片恢复为刚导入时的样子。
     func restore() {
         guard let index = selectedIndex else { return }

@@ -223,30 +223,49 @@ struct ContentView: View {
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    // MARK: - 四个操作按钮
+    // MARK: - 一键解密 + 四个操作按钮
 
     private var actionGrid: some View {
         let busy = pipeline.isProcessing
-        return GlassEffectContainer(spacing: 10) {
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: 10),
-                    GridItem(.flexible(), spacing: 10),
-                ],
-                spacing: 10
-            ) {
-                ActionTile(title: L("btn.deobfuscate"), systemImage: "lock.open", isDisabled: busy) {
-                    runScramble(encrypt: false)
+        return VStack(spacing: 10) {
+            Button {
+                runOneClick()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "wand.and.stars")
+                    Text(L("btn.oneClick"))
                 }
-                ActionTile(title: L("btn.obfuscate"), systemImage: "lock", isDisabled: busy) {
-                    runScramble(encrypt: true)
-                }
-                ActionTile(title: L("btn.restore"), systemImage: "arrow.counterclockwise") {
-                    pipeline.restore()
-                    showToast(L("toast.restored"))
-                }
-                ActionTile(title: L("btn.save"), systemImage: "square.and.arrow.down") {
-                    saveResult()
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.glass)
+            .controlSize(.large)
+            .disabled(busy)
+            .opacity(busy ? 0.4 : 1)
+
+            GlassEffectContainer(spacing: 10) {
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: 10),
+                        GridItem(.flexible(), spacing: 10),
+                    ],
+                    spacing: 10
+                ) {
+                    ActionTile(title: L("btn.deobfuscate"), systemImage: "lock.open", isDisabled: busy) {
+                        runScramble(encrypt: false)
+                    }
+                    ActionTile(title: L("btn.obfuscate"), systemImage: "lock", isDisabled: busy) {
+                        runScramble(encrypt: true)
+                    }
+                    ActionTile(title: L("btn.restore"), systemImage: "arrow.counterclockwise") {
+                        pipeline.restore()
+                        showToast(L("toast.restored"))
+                    }
+                    ActionTile(title: L("btn.save"), systemImage: "square.and.arrow.down") {
+                        saveResult()
+                    }
                 }
             }
         }
@@ -397,6 +416,16 @@ struct ContentView: View {
             return
         }
         pipeline.apply(method: method, key: keyText, encrypt: encrypt)
+    }
+
+    /// 一键解密：自动尝试 6 种方法 × 候选密钥，选最平滑的结果，并把识别出的方法/密钥回填到面板。
+    private func runOneClick() {
+        guard pipeline.currentImage != nil, !pipeline.isProcessing else { return }
+        pipeline.oneClickDecrypt(currentKey: keyText) { pickedMethod, pickedKey in
+            methodRaw = pickedMethod.rawValue
+            keyText = pickedKey
+            showToast(LF("toast.oneClick", pickedMethod.title, pickedKey))
+        }
     }
 
     private var alertBinding: Binding<Bool> {
