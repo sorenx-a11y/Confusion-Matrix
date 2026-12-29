@@ -41,7 +41,7 @@ final class GalleryStore: ObservableObject {
         ImageProcessor.md5([UInt8](data)).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// 从目录加载（App 启动时调用）；按创建时间从新到旧排列。
+    /// 从目录加载（App 启动时调用）；按创建时间从新到旧排列，并清理历史遗留的重复文件。
     func load() {
         let fm = FileManager.default
         guard let urls = try? fm.contentsOfDirectory(
@@ -65,7 +65,19 @@ final class GalleryStore: ObservableObject {
                 contentHash: Self.hash(of: data)
             ))
         }
-        photos = items.sorted { $0.createdAt > $1.createdAt }
+        // 新的在前；同内容只保留最新的一张，旧的重复文件直接删掉
+        items.sort { $0.createdAt > $1.createdAt }
+        var seen = Set<String>()
+        var unique: [GalleryPhoto] = []
+        for item in items {
+            if seen.contains(item.contentHash) {
+                try? fm.removeItem(at: item.url)
+                continue
+            }
+            seen.insert(item.contentHash)
+            unique.append(item)
+        }
+        photos = unique
     }
 
     /// 一键保存到软件图库：内容相同的图片会被跳过（不重复保存）。

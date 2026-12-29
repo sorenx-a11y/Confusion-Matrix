@@ -263,9 +263,6 @@ struct ContentView: View {
                     ActionTile(title: L("btn.save"), systemImage: "square.and.arrow.down") {
                         saveResult()
                     }
-                    ActionTile(title: L("btn.downloadAll"), systemImage: "tray.and.arrow.down") {
-                        saveAll()
-                    }
                 }
             }
 
@@ -541,34 +538,6 @@ struct ContentView: View {
             showToast(L("toast.galleryDuplicate"))
         case .failed:
             showToast(LF("toast.saveFailed", "Gallery"))
-        }
-    }
-
-    /// 一键下载：把所有已导入图片的当前结果一次性保存到相册。
-    private func saveAll() {
-        let images = pipeline.documents.map { $0.current }
-        guard !images.isEmpty else { return }
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-            DispatchQueue.main.async {
-                guard status == .authorized || status == .limited else {
-                    showToast(L("toast.photoDenied"))
-                    return
-                }
-                PHPhotoLibrary.shared().performChanges({
-                    for image in images {
-                        PHAssetChangeRequest.creationRequestForAsset(from: image)
-                    }
-                }, completionHandler: { success, error in
-                    DispatchQueue.main.async {
-                        if success {
-                            showToast(LF("toast.downloadAll", images.count))
-                        } else {
-                            let reason = error?.localizedDescription ?? "Error"
-                            showToast(LF("toast.saveFailed", reason))
-                        }
-                    }
-                })
-            }
         }
     }
 
