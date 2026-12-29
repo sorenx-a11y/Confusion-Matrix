@@ -466,4 +466,21 @@ enum ImageProcessor {
         }
         return (positions, values[count - 1])
     }
+
+    // MARK: - 旋转 180°（图片方向反转）
+
+    /// 把图片旋转 180°：像素顺序整体倒序（宽高不变）。
+    static func rotate180(_ image: PixelImage) -> PixelImage {
+        let count = image.width * image.height
+        var data = [UInt8](repeating: 0, count: image.data.count)
+        for i in 0..<count {
+            let s = (count - 1 - i) * 4
+            let d = i * 4
+            data[d] = image.data[s]
+            data[d + 1] = image.data[s + 1]
+            data[d + 2] = image.data[s + 2]
+            data[d + 3] = image.data[s + 3]
+        }
+        return PixelImage(width: image.width, height: image.height, data: data)
+    }
 }

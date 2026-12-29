@@ -21,6 +21,9 @@ struct RootView: View {
                     Tab(L("tab.home"), systemImage: "house") {
                         ContentView()
                     }
+                    Tab(L("tab.gallery"), systemImage: "photo.stack") {
+                        GalleryView()
+                    }
                     Tab(L("tab.settings"), systemImage: "gearshape") {
                         SettingsView()
                     }

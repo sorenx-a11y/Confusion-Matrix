@@ -98,6 +98,33 @@ struct ActionTile: View {
     }
 }
 
+// MARK: - 宽玻璃按钮（一键解密 / 一键还原 等）
+
+struct WideGlassButton: View {
+    let title: String
+    let systemImage: String
+    var isDisabled: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: systemImage)
+                Text(title)
+            }
+            .font(.headline)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.glass)
+        .controlSize(.large)
+        .disabled(isDisabled)
+        .opacity(isDisabled ? 0.4 : 1)
+    }
+}
+
 // MARK: - 下拉选择（用 Menu 自己画，切换语言后文字能立即刷新）
 
 /// 混淆方法下拉菜单：显示当前方法，点开列出 6 种方法（文字按当前语言）。

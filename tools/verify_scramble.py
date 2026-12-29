@@ -181,6 +181,18 @@ for (w, h) in [(40, 30), (7, 5), (64, 64)] {
             check(back.data == img.data, "\(method.rawValue) roundtrip \(w)x\(h) key=\(key)")
         }
     }
+    let rot = ImageProcessor.rotate180(img)
+    let rotBack = ImageProcessor.rotate180(rot)
+    check(rotBack.data == img.data, "rotate180 twice \(w)x\(h)")
+    let cnt = w * h
+    var expected = [UInt8](repeating: 0, count: img.data.count)
+    for i in 0..<cnt {
+        let s = (cnt - 1 - i) * 4
+        let d = i * 4
+        expected[d] = img.data[s]; expected[d + 1] = img.data[s + 1]
+        expected[d + 2] = img.data[s + 2]; expected[d + 3] = img.data[s + 3]
+    }
+    check(rot.data == expected, "rotate180 order \(w)x\(h)")
 }
 
 

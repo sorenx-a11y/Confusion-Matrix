@@ -18,8 +18,10 @@
 		A10000000000000000000208 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000108 /* RootView.swift */; };
 		A10000000000000000000209 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000109 /* SettingsView.swift */; };
 		A1000000000000000000020A /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010A /* AboutView.swift */; };
-		A1000000000000000000020B /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010B /* Localization.swift */; };
-		A1000000000000000000020C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010C /* Assets.xcassets */; };
+		A1000000000000000000020B /* GalleryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010B /* GalleryStore.swift */; };
+		A1000000000000000000020C /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010C /* GalleryView.swift */; };
+		A1000000000000000000020D /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010D /* Localization.swift */; };
+		A1000000000000000000020E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000010E /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -35,8 +37,10 @@
 		A10000000000000000000108 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A10000000000000000000109 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A1000000000000000000010A /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
-		A1000000000000000000010B /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
-		A1000000000000000000010C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1000000000000000000010B /* GalleryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryStore.swift; sourceTree = "<group>"; };
+		A1000000000000000000010C /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
+		A1000000000000000000010D /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		A1000000000000000000010E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,8 +84,10 @@
 				A10000000000000000000108 /* RootView.swift */,
 				A10000000000000000000109 /* SettingsView.swift */,
 				A1000000000000000000010A /* AboutView.swift */,
-				A1000000000000000000010B /* Localization.swift */,
-				A1000000000000000000010C /* Assets.xcassets */,
+				A1000000000000000000010B /* GalleryStore.swift */,
+				A1000000000000000000010C /* GalleryView.swift */,
+				A1000000000000000000010D /* Localization.swift */,
+				A1000000000000000000010E /* Assets.xcassets */,
 			);
 			path = ImgDecipher;
 			sourceTree = "<group>";
@@ -144,7 +150,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A1000000000000000000020C /* Assets.xcassets in Resources */,
+				A1000000000000000000020E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -166,7 +172,9 @@
 				A10000000000000000000208 /* RootView.swift in Sources */,
 				A10000000000000000000209 /* SettingsView.swift in Sources */,
 				A1000000000000000000020A /* AboutView.swift in Sources */,
-				A1000000000000000000020B /* Localization.swift in Sources */,
+				A1000000000000000000020B /* GalleryStore.swift in Sources */,
+				A1000000000000000000020C /* GalleryView.swift in Sources */,
+				A1000000000000000000020D /* Localization.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

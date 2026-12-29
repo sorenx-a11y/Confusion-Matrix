@@ -143,4 +143,42 @@ final class ImagePipeline: ObservableObject {
         documents[index].current = documents[index].original
         documents[index].isProcessing = false
     }
+
+    /// 一键还原：把所有已导入图片一起恢复为刚导入时的原图。
+    func restoreAll() {
+        for i in documents.indices {
+            documents[i].generation += 1
+            documents[i].current = documents[i].original
+            documents[i].isProcessing = false
+        }
+    }
+
+    /// 旋转 180°：把当前选中图片的“当前图”旋转 180°（方向反转）。
+    func rotate180() {
+        guard let index = selectedIndex else { return }
+        let baseImage = documents[index].current
+        let docID = documents[index].id
+        documents[index].generation += 1
+        let generation = documents[index].generation
+        documents[index].isProcessing = true
+
+        queue.async { [weak self] in
+            var rendered: UIImage?
+            if let basePixels = PixelImage.from(image: baseImage) {
+                rendered = ImageProcessor.rotate180(basePixels).toUIImage()
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self,
+                      let idx = self.documents.firstIndex(where: { $0.id == docID }),
+                      self.documents[idx].generation == generation else { return }
+                if let rendered = rendered {
+                    self.documents[idx].current = rendered
+                    self.errorMessage = nil
+                } else {
+                    self.errorMessage = L("error.processing")
+                }
+                self.documents[idx].isProcessing = false
+            }
+        }
+    }
 }

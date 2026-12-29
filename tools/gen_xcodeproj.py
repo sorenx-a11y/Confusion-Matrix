@@ -26,6 +26,8 @@ SWIFT_FILES = [
     "RootView.swift",
     "SettingsView.swift",
     "AboutView.swift",
+    "GalleryStore.swift",
+    "GalleryView.swift",
     "Localization.swift",
 ]
 ASSET_ITEM = "Assets.xcassets"

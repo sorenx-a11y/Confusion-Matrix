@@ -223,27 +223,21 @@ struct ContentView: View {
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    // MARK: - 一键解密 + 四个操作按钮
+    // MARK: - 一键解密 / 一键还原 + 操作按钮
 
     private var actionGrid: some View {
         let busy = pipeline.isProcessing
         return VStack(spacing: 10) {
-            Button {
-                runOneClick()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "wand.and.stars")
-                    Text(L("btn.oneClick"))
+            HStack(spacing: 10) {
+                WideGlassButton(title: L("btn.oneClick"), systemImage: "wand.and.stars", isDisabled: busy) {
+                    runOneClick()
                 }
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
+                WideGlassButton(title: L("btn.restoreAll"), systemImage: "arrow.counterclockwise.circle") {
+                    let count = pipeline.documents.count
+                    pipeline.restoreAll()
+                    showToast(LF("toast.restoredAll", count))
+                }
             }
-            .buttonStyle(.glass)
-            .controlSize(.large)
-            .disabled(busy)
-            .opacity(busy ? 0.4 : 1)
 
             GlassEffectContainer(spacing: 10) {
                 LazyVGrid(
@@ -259,6 +253,9 @@ struct ContentView: View {
                     ActionTile(title: L("btn.obfuscate"), systemImage: "lock", isDisabled: busy) {
                         runScramble(encrypt: true)
                     }
+                    ActionTile(title: L("btn.rotate"), systemImage: "rotate.right", isDisabled: busy) {
+                        runRotate()
+                    }
                     ActionTile(title: L("btn.restore"), systemImage: "arrow.counterclockwise") {
                         pipeline.restore()
                         showToast(L("toast.restored"))
@@ -266,7 +263,14 @@ struct ContentView: View {
                     ActionTile(title: L("btn.save"), systemImage: "square.and.arrow.down") {
                         saveResult()
                     }
+                    ActionTile(title: L("btn.downloadAll"), systemImage: "tray.and.arrow.down") {
+                        saveAll()
+                    }
                 }
+            }
+
+            WideGlassButton(title: L("btn.saveGallery"), systemImage: "photo.badge.plus") {
+                saveToGallery()
             }
         }
     }
@@ -430,6 +434,12 @@ struct ContentView: View {
         showToast(LF("toast.oneClick", count))
     }
 
+    /// 旋转 180°：把当前选中图片方向反转。
+    private func runRotate() {
+        guard pipeline.currentImage != nil, !pipeline.isProcessing else { return }
+        pipeline.rotate180()
+    }
+
     private var alertBinding: Binding<Bool> {
         Binding(
             get: { pipeline.errorMessage != nil },
@@ -511,6 +521,47 @@ struct ContentView: View {
                     DispatchQueue.main.async {
                         if success {
                             showToast(L("toast.saved"))
+                        } else {
+                            let reason = error?.localizedDescription ?? "Error"
+                            showToast(LF("toast.saveFailed", reason))
+                        }
+                    }
+                })
+            }
+        }
+    }
+
+    /// 一键保存到软件图库：把当前图片存进 App 自己的图库（内容重复的不会再次保存）。
+    private func saveToGallery() {
+        guard let image = pipeline.currentImage else { return }
+        switch GalleryStore.shared.save(image) {
+        case .saved:
+            showToast(L("toast.savedGallery"))
+        case .duplicate:
+            showToast(L("toast.galleryDuplicate"))
+        case .failed:
+            showToast(LF("toast.saveFailed", "Gallery"))
+        }
+    }
+
+    /// 一键下载：把所有已导入图片的当前结果一次性保存到相册。
+    private func saveAll() {
+        let images = pipeline.documents.map { $0.current }
+        guard !images.isEmpty else { return }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            DispatchQueue.main.async {
+                guard status == .authorized || status == .limited else {
+                    showToast(L("toast.photoDenied"))
+                    return
+                }
+                PHPhotoLibrary.shared().performChanges({
+                    for image in images {
+                        PHAssetChangeRequest.creationRequestForAsset(from: image)
+                    }
+                }, completionHandler: { success, error in
+                    DispatchQueue.main.async {
+                        if success {
+                            showToast(LF("toast.downloadAll", images.count))
                         } else {
                             let reason = error?.localizedDescription ?? "Error"
                             showToast(LF("toast.saveFailed", reason))
