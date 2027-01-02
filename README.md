@@ -19,7 +19,7 @@
 - **一键保存到图库**：把**所有已导入图片**（解密/处理后的当前结果）一次性存进 App 自己的“软件图库”；同样的图片（内容哈希相同）会被自动跳过，不会重复保存。
 - 算法与原 Java 实现逐字节一致（见“验证”）。
 
-## 界面与四个按钮
+## 界面与单图按钮
 
 | 按钮 | 作用 |
 | --- | --- |
@@ -102,9 +102,11 @@ python3 tools/verify_scramble.py
 
 本机是 Windows 11 + WSL2（Ubuntu 26.04）。使用 GitHub 项目 **[xtool](https://github.com/xtool-org/xtool) 1.26.0** + Swift 6.4.4 Linux 工具链 + 预编译 Darwin SDK（[adonm/zuko · xtoolsdk-v1](https://github.com/adonm/zuko/releases/tag/xtoolsdk-v1)，由 Xcode 26.2 的 iPhoneOS 26.2 SDK 提取）。
 
-```powershell
-wsl -d vphone-make -- bash /mnt/c/Users/tzx/Documents/deepseek-harness/default-workspace/ImgDecipher/tools/setup_xtool_wsl.sh
-wsl -d vphone-make -- bash /mnt/c/Users/tzx/Documents/deepseek-harness/default-workspace/ImgDecipher/tools/build_with_xtool.sh -c release --ipa
+在 WSL 里进入仓库根目录后运行：
+
+```bash
+bash tools/setup_xtool_wsl.sh
+bash tools/build_with_xtool.sh -c release --ipa
 ```
 
 - `setup_xtool_wsl.sh` 幂等：安装 Swift 6.4.4、xtool 1.26.0、预编译 SDK，并套用四处兼容补丁（SDK 版本戳、`toolset-swb.json`、用工具链自带 clang 头替换 SDK 里的旧 clang 头、`swift --version` 版本垫片让 xtool 走原生 SwiftPM 路径）。
@@ -125,9 +127,9 @@ ImgDecipher/
 │   ├── ImagePipeline.swift         # 多图状态：原图 / 当前图；混淆、解混淆、还原
 │   ├── Components.swift            # 渐变背景、棋盘格、玻璃按钮
 │   ├── ShareableImage.swift        # PNG 分享（当前界面未使用，保留供扩展）
-│   ├── ContentView.swift           # 首页：预览、方法与密钥、四个按钮、多图缩略条、导入/保存
+│   ├── ContentView.swift           # 首页：预览、方法与密钥、单图与批量操作、多图缩略条、导入/保存
 │   ├── Localization.swift          # 5 种语言的字符串表 + AppInfo（版本 / 项目地址）
-│   ├── RootView.swift              # 首次启动语言选择 → 免费声明 → 底部导览 首页/设置/关于
+│   ├── RootView.swift              # 首次启动语言选择 → 免费声明 → 底部导览 首页/软件图库/设置/关于
 │   ├── SettingsView.swift          # 设置页：显示语言、默认方法与默认密钥
 │   ├── AboutView.swift             # 关于页：算法来源与说明
 │   └── Assets.xcassets/            # AppIcon + 白色 AccentColor
@@ -144,9 +146,10 @@ ImgDecipher/
 
 ## 已知限制
 
-- 按需求首页只保留四个按钮；PicEncrypt 原版里的“旋转 180°”“清空”和每张缩略图右侧的单图专属按钮没有做。
-- 底部导览只有 首页 / 设置 / 关于 三项；配色只有黑白（没有彩色强调色）。
-- 多张图导入后，四个按钮只作用于**当前选中的那张图**（先在缩略条里点选）。
-- 块混淆的加密结果会补边到 32 的倍数；这是 Java 原实现的特性。
 - 依赖 iOS 26 的液态玻璃 API，最低系统 iOS 26.0。
-- 本地化是内置字符串表（非系统 Localizable.strings），应用桌面名称仍是中文“混淆解密”。
+- 界面配色只有黑、白、灰，没有彩色强调色。
+- 没有 PicEncrypt 原版的“清空”和每张缩略图右侧的单图专属按钮；批量恢复可用“一键还原”，单张恢复可用“还原”。
+- 块混淆的加密结果会补边到 32 的倍数；这是 Java 原实现的特性。解混淆得到的是补边尺寸的图，想看原尺寸原图请点“还原”。
+- 「一键解密」只按选定的方法与密钥处理；被别的方法/密钥混淆的图片，需要换成对应配置再点。
+- 本地化是内置字符串表（非系统 Localizable.strings），应用桌面名称仍是中文「混淆解密」。
+- 未签名 IPA 不能直接安装到普通未越狱 iPhone；真机安装需要 Apple 账号签名或自行重签。界面未在真机/模拟器上实际运行验证过。
